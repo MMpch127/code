@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบบันทึกข้อมูล</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .sidebar {background: linear-gradient(180deg, rgba(186,230,253,.92) 0%, rgba(191,219,254,.88) 50%, rgba(196,181,253,.85) 100%);backdrop-filter: blur(20px);} 
+    .main-bg {background: linear-gradient(135deg,#e0f2fe 0%,#bae6fd 30%,#7dd3fc 60%,#38bdf8 100%);} 
+    .card-glass {background: rgba(255,255,255,.75);backdrop-filter: blur(12px);border: 1px solid rgba(255,255,255,.6);} 
+    .menu-item:hover,.menu-item.active{background:rgba(255,255,255,.6);transform:translateX(4px)}
+    .loading-overlay{position:fixed;inset:0;background:rgba(14,165,233,.85);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;pointer-events:none;transition:opacity .3s}
+    .loading-overlay.show{opacity:1;pointer-events:all}.loading-box{width:80px;height:80px;background:linear-gradient(135deg,#bae6fd,#a5b4fc);border-radius:16px;animation:spinBounce 1.5s ease-in-out infinite}
+    @keyframes spinBounce{0%{transform:rotate(0) scale(1)}25%{transform:rotate(90deg) scale(1.1)}50%{transform:rotate(180deg) scale(1)}75%{transform:rotate(270deg) scale(.9)}100%{transform:rotate(360deg) scale(1)}}
+  </style>
+</head>
+<body class="main-bg min-h-screen">
+  <div class="loading-overlay" id="loadingOverlay"><div class="loading-box"></div></div>
+  <div class="flex min-h-screen">
+    <aside id="sidebar" class="sidebar w-72 p-4 space-y-2">
+      <h1 id="mainTitle" class="font-bold text-sky-900">ระบบบันทึกข้อมูลกลุ่มบริหารกิจการนักเรียน</h1>
+      <button class="menu-item w-full text-left p-3 rounded-xl" onclick="openPage('home')">🏠 หน้าหลัก</button>
+      <a class="menu-item block p-3 rounded-xl" href="https://script.google.com/macros/s/AKfycbyXUN_BlP_FS_OTdjgpxScZdrzPchokevFfL7NifubmUXGEaiSOr-KGFR6VRoEi0ZnRSQ/exec" target="_blank" onclick="showLoading()">🌐 ข้อมูลเครือข่ายผู้ปกครอง</a>
+      <a class="menu-item block p-3 rounded-xl" href="https://script.google.com/macros/s/AKfycbxKaowmnAQVxs9VR0hxqUb8lUMwZsZ2IIidLJPbiGaWLK-BEmuFFzSTW8n_zXoTgXw/exec" target="_blank" onclick="showLoading()">📝 ข้อมูลการขออนุญาตเข้าออกโรงเรียน</a>
+      <a class="menu-item block p-3 rounded-xl" href="https://script.google.com/macros/s/AKfycbwia6xid-anME6o_2TJbzFKKmUAk6lxC7PZFTldAXk49VuCJQnp8QnbK5uN4JIxIQnr/exec" target="_blank" onclick="showLoading()">🏥 ข้อมูลการเข้าใช้ห้องพยาบาล</a>
+      <button class="menu-item w-full text-left p-3 rounded-xl" onclick="openPage('register')">✨ สมัครสมาชิก</button>
+      <button class="menu-item w-full text-left p-3 rounded-xl" onclick="openPage('reset')">🔐 ลืมรหัสผ่าน</button>
+    </aside>
+    <main class="flex-1 p-6">
+      <div id="page-home" class="page-content card-glass rounded-2xl p-5">
+        <div id="currentDate"></div><div id="currentTime"></div><div>ออนไลน์: <span id="onlineCount">-</span></div>
+        <div class="grid grid-cols-3 gap-3 mt-4">
+          <div class="card-glass rounded-xl p-3">สมัครใหม่ <b id="registerCount">0</b></div>
+          <div class="card-glass rounded-xl p-3">รีเซ็ตรหัสผ่าน <b id="resetCount">0</b></div>
+          <div class="card-glass rounded-xl p-3">อีเวนต์ <b id="eventCount">0</b></div>
+        </div>
+      </div>
+      <div id="page-register" class="page-content hidden card-glass rounded-2xl p-5 max-w-lg">
+        <input id="rUser" class="w-full p-2 rounded mb-2" placeholder="ชื่อผู้ใช้"><input id="rName" class="w-full p-2 rounded mb-2" placeholder="ชื่อที่แสดง"><input id="rPass" type="password" class="w-full p-2 rounded mb-2" placeholder="รหัสผ่าน"><button class="bg-sky-500 text-white px-4 py-2 rounded" onclick="register()">สมัคร</button>
+      </div>
+      <div id="page-reset" class="page-content hidden card-glass rounded-2xl p-5 max-w-lg">
+        <input id="fUser" class="w-full p-2 rounded mb-2" placeholder="ชื่อผู้ใช้"><input id="fPass" type="password" class="w-full p-2 rounded mb-2" placeholder="รหัสผ่านใหม่"><button class="bg-violet-500 text-white px-4 py-2 rounded" onclick="resetPass()">รีเซ็ตรหัสผ่าน</button>
+      </div>
+    </main>
+  </div>
+  <script>
+    function showLoading(){const o=document.getElementById('loadingOverlay');o.classList.add('show');setTimeout(()=>o.classList.remove('show'),1200)}
+    function openPage(page){showLoading();setTimeout(()=>{document.querySelectorAll('.page-content').forEach(p=>p.classList.add('hidden'));document.getElementById(`page-${page}`).classList.remove('hidden')},1200)}
+    function updateClock(){const n=new Date();document.getElementById('currentDate').textContent=n.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});document.getElementById('currentTime').textContent=n.toLocaleTimeString('th-TH');}
+    setInterval(updateClock,1000);updateClock();
+    function register(){google.script.run.withSuccessHandler(()=>{alert('สมัครสำเร็จ');loadSummary();openPage('home')}).withFailureHandler(e=>alert(e.message)).registerUser({username:rUser.value,password:rPass.value,displayName:rName.value});}
+    function resetPass(){google.script.run.withSuccessHandler(()=>{alert('รีเซ็ตสำเร็จ');loadSummary();openPage('home')}).withFailureHandler(e=>alert(e.message)).resetPassword({username:fUser.value,newPassword:fPass.value});}
+    function loadSummary(){google.script.run.withSuccessHandler(d=>{registerCount.textContent=d.registerCount;resetCount.textContent=d.resetCount;eventCount.textContent=d.events;onlineCount.textContent=d.onlineCount;}).getDashboardSummary();}
+    loadSummary();
+  </script>
+</body>
+</html>
